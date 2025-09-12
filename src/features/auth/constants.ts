@@ -1,0 +1,1 @@
+export const AUTH_COOKIE = "portfolio_fynco"
