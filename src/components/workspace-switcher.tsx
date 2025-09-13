@@ -14,16 +14,17 @@ import { WorkspacesAvatar } from "@/features/workspaces/components/workspace-ava
 import { useRouter } from "next/navigation";
 import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { useHotkeys } from "react-hotkeys-hook";
+import { useCreateWorkspaceModal } from "@/features/workspaces/hooks/use-create-workspace-modal";
 
 export const WorkspaceSwitcher = () => {
   const router = useRouter();
   const { data: workspaces } = useGetWorkspaces();
   const workspaceId = useWorkSpaceId();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const { open } = useCreateWorkspaceModal();
 
   useHotkeys("shift+w", () => {
     triggerRef.current?.click();
-    // selectRef.current?.value.;
   });
 
   const onSelect = (id: string) => {
@@ -34,12 +35,12 @@ export const WorkspaceSwitcher = () => {
     <div className="flex flex-col gap-y-2">
       <div className="flex items-center justify-between">
         <p className="text-xs uppercase text-neutral-500">Workspaces</p>
-        <RiAddCircleFill className="size-5 text-neutral-500 cursor-pointer hover:opacity-75 transistion" />
+        <RiAddCircleFill
+          onClick={open}
+          className="size-5 text-neutral-500 cursor-pointer hover:opacity-75 transistion"
+        />
       </div>
-      <Select
-        onValueChange={onSelect}
-        value={workspaceId}
-      >
+      <Select onValueChange={onSelect} value={workspaceId}>
         <SelectTrigger
           ref={triggerRef}
           className="w-full bg-neutral-200 font-medium p-1"

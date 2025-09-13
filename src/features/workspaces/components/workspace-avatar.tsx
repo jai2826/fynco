@@ -25,7 +25,7 @@ export const WorkspacesAvatar = ({
   return (
     <Avatar className={cn("size-10 rounded-md", className)}>
       <AvatarFallback className="text-white bg-blue-600 font-semibold  uppercase rounded-md">
-        {name[0] + name.split(" ")[1][0]}
+        {name[0] + (name.split(" ")[1] ? name.split(" ")[1][0] : "")}
       </AvatarFallback>
     </Avatar>
   );
