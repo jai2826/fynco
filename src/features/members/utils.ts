@@ -6,7 +6,7 @@ interface GetMemberProps {
   workspaceId: string;
   userId: string;
 }
-export const getMemeber = async ({
+export const getMember = async ({
   databases,
   workspaceId,
   userId,

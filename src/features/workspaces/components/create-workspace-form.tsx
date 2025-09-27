@@ -1,6 +1,6 @@
 "use client";
 import { useForm } from "react-hook-form";
-import { createWorkspaceSchema } from "../schema";
+import { createWorkspaceSchema } from "@/features/workspaces/schema";
 import { z } from "zod";
 import { useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

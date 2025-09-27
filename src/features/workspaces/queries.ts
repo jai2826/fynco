@@ -1,26 +1,14 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { Account, Client, Query, TablesDB } from "node-appwrite";
-import { AUTH_COOKIE } from "../auth/constants";
+import { Query } from "node-appwrite";
 import { DATABASES_ID, MEMBERS_ID, WORKSPACES_ID } from "@/config";
-import { getMemeber } from "@/features/members/utils";
+import { getMember } from "@/features/members/utils";
 import { Workspace } from "@/features/workspaces/types";
+import { createSessionClient } from "@/lib/appwrite";
 
 export const getWorkspaces = async () => {
   try {
-    const client = new Client()
-      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
-      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT!);
-
-    const session = (await cookies()).get(AUTH_COOKIE);
-
-    if (!session) return { rows: [], total: 0 };
-
-    client.setSession(session.value);
-
-    const databases = new TablesDB(client);
-    const account = new Account(client);
+    const { databases, account } = await createSessionClient();
     const user = await account.get();
 
     const members = await databases.listRows({
@@ -54,21 +42,10 @@ interface getWorkspaceProps {
 
 export const getWorkspace = async ({ workspaceId }: getWorkspaceProps) => {
   try {
-    const client = new Client()
-      .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
-      .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT!);
-
-    const session = (await cookies()).get(AUTH_COOKIE);
-
-    if (!session) return null;
-
-    client.setSession(session.value);
-
-    const databases = new TablesDB(client);
-    const account = new Account(client);
+    const { databases, account } = await createSessionClient();
     const user = await account.get();
 
-    const member = await getMemeber({
+    const member = await getMember({
       databases,
       userId: user.$id,
       workspaceId,
@@ -83,6 +60,30 @@ export const getWorkspace = async ({ workspaceId }: getWorkspaceProps) => {
     });
 
     return workspace;
+  } catch {
+    return null;
+  }
+};
+
+interface getWorkspaceInfoProps {
+  workspaceId: string;
+}
+
+export const getWorkspaceInfo = async ({
+  workspaceId,
+}: getWorkspaceInfoProps) => {
+  try {
+    const { databases } = await createSessionClient();
+
+    const workspace = await databases.getRow<Workspace>({
+      databaseId: DATABASES_ID,
+      tableId: WORKSPACES_ID,
+      rowId: workspaceId,
+    });
+
+    return {
+      name: workspace.name,
+    };
   } catch {
     return null;
   }

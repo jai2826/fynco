@@ -14,8 +14,7 @@ import { WorkspacesAvatar } from "@/features/workspaces/components/workspace-ava
 import { useRouter } from "next/navigation";
 import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { useHotkeys } from "react-hotkeys-hook";
-import { useCreateWorkspaceModal } from "@/features/workspaces/hooks/use-create-workspace-modal";
-
+import { useCreateWorkspaceModal } from "@/features/workspaces/hooks/use-create-workspace-modal"; 
 export const WorkspaceSwitcher = () => {
   const router = useRouter();
   const { data: workspaces } = useGetWorkspaces();
