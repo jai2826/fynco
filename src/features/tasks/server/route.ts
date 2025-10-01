@@ -2,15 +2,17 @@ import { DATABASES_ID, MEMBERS_ID, PROJECTS_ID, TASKS_ID } from "@/config";
 import { getMember } from "@/features/members/utils";
 import { Project } from "@/features/projects/types";
 import { createTaskSchema } from "@/features/tasks/schema";
-import { TaskStatus } from "@/features/tasks/types";
+import { Task, TaskStatus } from "@/features/tasks/types";
 import { createAdminClient } from "@/lib/appwrite";
 import { sessionMiddleware } from "@/lib/session-middleware";
 import { zValidator } from "@hono/zod-validator";
+import { error } from "console";
 import { Hono } from "hono";
 import { ID, Query } from "node-appwrite";
 import { z } from "zod";
 
 const app = new Hono()
+
   .get(
     "/",
     sessionMiddleware,
@@ -66,7 +68,7 @@ const app = new Hono()
         console.log("search:", search);
         query.push(Query.equal("search", search));
       }
-      const tasks = await databases.listRows({
+      const tasks = await databases.listRows<Task>({
         databaseId: DATABASES_ID,
         tableId: TASKS_ID,
         queries: query,
@@ -175,6 +177,191 @@ const app = new Hono()
 
       return c.json({ data: task });
     }
-  );
+  )
+  .patch(
+    "/:taskId",
+    sessionMiddleware,
+    zValidator("json", createTaskSchema.partial()),
+    async (c) => {
+      const user = c.get("user");
+      const databases = c.get("databases");
+      const { name, status, projectId, description, dueDate, assigneeId } =
+        c.req.valid("json");
+      const { taskId } = c.req.param();
+      const existingTask = await databases.getRow({
+        databaseId: DATABASES_ID,
+        tableId: TASKS_ID,
+        rowId: taskId,
+      });
+      const member = await getMember({
+        databases,
+        workspaceId: existingTask.workspaceId,
+        userId: user.$id,
+      });
+      if (!member) {
+        return c.json({ error: "Unauthorised" }, 401);
+      }
 
+      const task = await databases.updateRow({
+        databaseId: DATABASES_ID,
+        tableId: TASKS_ID,
+        rowId: taskId,
+        data: {
+          name,
+          status,
+          projectId,
+          dueDate,
+          assigneeId,
+          description,
+        },
+      });
+
+      return c.json({ data: task });
+    }
+  )
+  .delete("/:taskId", sessionMiddleware, async (c) => {
+    const user = c.get("user");
+    const databases = c.get("databases");
+    const { taskId } = c.req.param();
+    const task = await databases.getRow<Task>({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      rowId: taskId,
+    });
+
+    const member = await getMember({
+      databases,
+      workspaceId: task.workspaceId,
+      userId: user.$id,
+    });
+
+    if (!member) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+    await databases.deleteRow({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      rowId: taskId,
+    });
+
+    return c.json({ data: { $id: task.$id } });
+  })
+  .get("/:taskId", sessionMiddleware, async (c) => {
+    const { taskId } = c.req.param();
+    const currentUser = c.get("user");
+    const databases = c.get("databases");
+    const { users } = await createAdminClient();
+
+    const task = await databases.getRow<Task>({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      rowId: taskId,
+    });
+    const currentMember = await getMember({
+      databases,
+      workspaceId: task.workspaceId,
+      userId: currentUser.$id,
+    });
+
+    if (!currentMember) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    const project = await databases.getRow<Project>({
+      databaseId: DATABASES_ID,
+      tableId: PROJECTS_ID,
+      rowId: task.projectId,
+    });
+    const member = await databases.getRow({
+      databaseId: DATABASES_ID,
+      tableId: MEMBERS_ID,
+      rowId: task.assigneeId,
+    });
+
+    const user = await users.get(member.userId);
+
+    const assignee = {
+      ...member,
+      name: user.name,
+      email: user.email,
+    };
+
+    return c.json({
+      data: {
+        ...task,
+        project,
+        assignee,
+      },
+    });
+  })
+  .post(
+    "/bulk-update",
+    sessionMiddleware,
+    zValidator(
+      "json",
+      z.object({
+        tasks: z.array(
+          z.object({
+            $id: z.string(),
+            status: z.enum(TaskStatus),
+            position: z.number().int().positive().min(1000).max(1_000_000),
+          })
+        ),
+      })
+    ),
+    async (c) => {
+      const user = c.get("user");
+      const databases = c.get("databases");
+      const { tasks } = c.req.valid("json");
+      const taskToUpdate = await databases.listRows<Task>({
+        databaseId: DATABASES_ID,
+        tableId: TASKS_ID,
+        queries: [
+          Query.contains(
+            "$id",
+            tasks.map((task) => task.$id)
+          ),
+        ],
+      });
+      const workspaceIds = new Set(
+        taskToUpdate.rows.map((task) => task.workspaceId)
+      );
+      if (workspaceIds.size !== 1) {
+        return c.json({
+          error: "All tasks must belong to same workspace",
+        });
+      }
+      const workspaceId = workspaceIds.values().next().value;
+      if (typeof workspaceId !== "string") {
+        return c.json({
+          error: "Workspace ID is missing or invalid.",
+        });
+      }
+
+      const member = await getMember({
+        databases,
+        workspaceId,
+        userId: user.$id,
+      });
+
+      if (!member) {
+        return c.json({ error: "Unauthorized" }, 401);
+      }
+      const updatedTasks = await Promise.all(
+        tasks.map(async (task) => {
+          const { $id, status, position } = task;
+          return databases.updateRow<Task>({
+            databaseId: DATABASES_ID,
+            tableId: TASKS_ID,
+            rowId: $id,
+            data: {
+              status,
+              position,
+            },
+          });
+        })
+      );
+      return c.json({ data: updatedTasks });
+    }
+  );
 export default app;

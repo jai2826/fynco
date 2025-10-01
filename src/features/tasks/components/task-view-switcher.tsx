@@ -2,15 +2,29 @@
 import { DottedSeparator } from "@/components/dotted-separator";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBulkUpdatetasks } from "@/features/tasks/api/use-bulk-update-task";
 import { useGetTasks } from "@/features/tasks/api/use-get-tasks";
+import { columns } from "@/features/tasks/components/columns";
+import { DataCalendar } from "@/features/tasks/components/data-calendar";
+import { DataKanban } from "@/features/tasks/components/data-kanban";
+import { DataTable } from "@/features/tasks/components/data-table";
 import { DataFilters } from "@/features/tasks/components/date-filters";
 import { useCreateTasksModal } from "@/features/tasks/hooks/use-create-task-modal";
 import { useTaskFilters } from "@/features/tasks/hooks/use-task-filters";
+import { TaskStatus } from "@/features/tasks/types";
 import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
+
 import { Loader, PlusIcon } from "lucide-react";
 import { useQueryState } from "nuqs";
+import { useCallback } from "react";
 
-export const TaskViewSwitcher = () => {
+interface TaskViewSwitcherProps {
+  hideProjectFilter?: boolean;
+}
+
+export const TaskViewSwitcher = ({
+  hideProjectFilter,
+}: TaskViewSwitcherProps) => {
   const [{ status, assigneeId, dueDate, projectId }, setFilters] =
     useTaskFilters();
 
@@ -25,7 +39,17 @@ export const TaskViewSwitcher = () => {
     dueDate,
     projectId,
   });
+
   const { open } = useCreateTasksModal();
+  const { mutate: bulkUpdate } = useBulkUpdatetasks();
+  const onKanbanChange = useCallback(
+    (tasks: { $id: string; status: TaskStatus; position: number }[]) => {
+      bulkUpdate({
+        json: { tasks },
+      });
+    },
+    [bulkUpdate]
+  );
   return (
     <Tabs
       defaultValue={view}
@@ -51,7 +75,7 @@ export const TaskViewSwitcher = () => {
           </Button>
         </div>
         <DottedSeparator className="my-4" />
-        <DataFilters />
+        <DataFilters hideProjectFilter={hideProjectFilter} />
         <DottedSeparator className="my-4" />
         {isLoadingTasks ? (
           <div className="w-full border rounded-lg flex flex-col h-[200px] items-center justify-center">
@@ -60,13 +84,13 @@ export const TaskViewSwitcher = () => {
         ) : (
           <>
             <TabsContent value="table" className="mt-0">
-              {JSON.stringify(tasks)}
+              <DataTable columns={columns} data={tasks?.rows ?? []} />
             </TabsContent>
             <TabsContent value="kanban" className="mt-0">
-              {JSON.stringify(tasks)}
+              <DataKanban data={tasks?.rows ?? []} onChange={onKanbanChange} />
             </TabsContent>
-            <TabsContent value="calender" className="mt-0">
-              {JSON.stringify(tasks)}
+            <TabsContent value="calender" className="mt-0 h-full pb-4">
+              <DataCalendar data={tasks?.rows ?? []} />
             </TabsContent>
           </>
         )}

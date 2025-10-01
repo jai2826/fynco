@@ -18,6 +18,7 @@ import {
 } from "@/features/projects/schema";
 import { Project } from "@/features/projects/types";
 import { MemberRole } from "@/features/members/types";
+import { ca } from "date-fns/locale";
 
 const app = new Hono()
   // Get Projects
@@ -55,6 +56,31 @@ const app = new Hono()
       return c.json({ data: projects });
     }
   )
+  // Get Single project using id
+  .get("/:projectId", sessionMiddleware, async (c) => {
+    const user = c.get("user");
+    const databases = c.get("databases");
+    const { projectId } = c.req.param();
+    
+
+    const project = await databases.getRow({
+      databaseId: DATABASES_ID,
+      tableId: PROJECTS_ID,
+      rowId: projectId,
+    });
+
+    const member = await getMember({
+      databases,
+      workspaceId: project.workspaceId,
+      userId: user.$id,
+    });
+
+    if (!member) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    return c.json({ data: project });
+  })
   // Create Project
   .post(
     "/",

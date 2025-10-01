@@ -37,7 +37,8 @@ export const useGetTasks = ({
           assigneeId: assigneeId ?? undefined,
           dueDate: dueDate ?? undefined,
           search: search ?? undefined,
-          status: status ?? undefined,
+          status: status ?? undefined, 
+          
         },
       });
       if (!response.ok) {
