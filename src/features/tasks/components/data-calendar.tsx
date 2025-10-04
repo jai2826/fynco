@@ -1,22 +1,21 @@
-import {  Task } from "@/features/tasks/types";
+import { PopulatedTask, Task } from "@/features/tasks/types";
 import {
   addMonths,
   format,
   getDay,
-  getDayOfYear,
   parse,
   startOfWeek,
   subMonths,
 } from "date-fns";
-import { enIN, enUS, id } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { useState } from "react";
 import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 
+import { Button } from "@/components/ui/button";
+import { EventCard } from "@/features/tasks/components/event-card";
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "./data-calendar.css";
-import { EventCard } from "@/features/tasks/components/event-card";
-import { Button } from "@/components/ui/button";
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 interface DataCalendarProps {
   data: Task[];
@@ -73,8 +72,8 @@ export const DataCalendar = ({ data }: DataCalendarProps) => {
   const newData = data.map((task) => {
     return {
       ...task,
-      assignee: (task as any).assignee ?? ({} as any),
-      project: (task as any).project ?? ({} as any),
+      assignee: (task as PopulatedTask).assignee ?? ({} as PopulatedTask),
+      project: (task as PopulatedTask).project ?? ({} as PopulatedTask),
     };
   });
   const events = newData.map((task) => ({

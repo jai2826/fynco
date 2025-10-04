@@ -1,11 +1,10 @@
 import { DottedSeparator } from "@/components/dotted-separator";
 import { MemberAvatar } from "@/features/members/components/member-avatar";
-import { Member } from "@/features/members/types";
+import { ProjectAvatar } from "@/features/projects/components/project-avatar";
 import { TaskActions } from "@/features/tasks/components/task-actions";
-import { PopulatedTask, Task } from "@/features/tasks/types";
+import { PopulatedTask } from "@/features/tasks/types";
 import { MoreHorizontal } from "lucide-react";
 import { TaskDate } from "./task-date";
-import { ProjectAvatar } from "@/features/projects/components/project-avatar";
 
 interface KanbanCardProps {
   task: PopulatedTask;
@@ -33,7 +32,7 @@ export const KanbanCard = ({ task }: KanbanCardProps) => {
         <ProjectAvatar
           name={task.project!.name}
           image={task.project!.imageUrl}
-          facllbackClassName="text-[10px]"
+          fallbackClassName="text-[10px]"
         />
         <span className="text-xs font-medium">{task.project!.name}</span>
       </div>

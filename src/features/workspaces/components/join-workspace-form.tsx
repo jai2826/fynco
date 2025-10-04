@@ -10,32 +10,29 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useJoinWorkspace } from "@/features/workspaces/api/user-join-workspace";
-import { useInviteCode } from "@/features/workspaces/hooks/use-invite-code";
-import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 interface JoinWorkspaceFormProps {
   initialValues: {
     name: string;
   };
-  code: string;
-  workspaceId: string;
 }
 
 export const JoinWorkspaceForm = ({
   initialValues,
-  code,
-  workspaceId,
 }: JoinWorkspaceFormProps) => {
   const router = useRouter();
   const { mutate, isPending } = useJoinWorkspace();
 
+  const param = useParams();
+  const { inviteCode, workspaceId } = param;
+
   const onSubmit = () => {
     mutate(
       {
-        param: { workspaceId },
-        json: { code: code },
+        param: { workspaceId: workspaceId as string },
+        json: { code: inviteCode as string },
       },
       {
         onSuccess: ({ data }) => {

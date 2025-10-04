@@ -1,3 +1,4 @@
+import { WorkspaceIdClient } from "@/app/(dashboard)/workspaces/[workspaceId]/client";
 import { getCurrent } from "@/features/auth/queries";
 import { redirect } from "next/navigation";
 
@@ -6,6 +7,6 @@ const WorkspaceIdPage = async () => {
   if (!user) {
     redirect("/sign-in");
   }
-  return <div>WorkspaceID</div>;
+  return <WorkspaceIdClient />;
 };
 export default WorkspaceIdPage;

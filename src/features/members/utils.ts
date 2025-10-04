@@ -1,4 +1,5 @@
 import { DATABASES_ID, MEMBERS_ID } from "@/config";
+import { databasesDB } from "@/lib/session-middleware";
 import { Query, type TablesDB } from "node-appwrite";
 
 interface GetMemberProps {
@@ -20,5 +21,19 @@ export const getMember = async ({
     ],
   });
 
-  return members.rows[0]
+  return members.rows[0];
+};
+
+interface getAssigneeProps {
+  assigneeId: string;
+}
+export const getAssignee = async ({ assigneeId }: getAssigneeProps) => {
+  const databases = databasesDB();
+  const assignee = await databases.getRow({
+    databaseId: DATABASES_ID,
+    tableId: MEMBERS_ID,
+    rowId: assigneeId,
+  });
+
+  return  assignee;
 };

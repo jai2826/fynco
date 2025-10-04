@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useUpdateTask } from "@/features/tasks/api/use-update-task";
 import { Task } from "@/features/tasks/types";
-import { Pencil, PencilIcon, XIcon } from "lucide-react";
+import { PencilIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
 interface TaskDescriptionProps {

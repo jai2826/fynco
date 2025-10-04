@@ -2,7 +2,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useGetMembers } from "@/features/members/api/use-get-members";
 import { useGetProjects } from "@/features/projects/api/use-get-projects";
 import { useGetTask } from "@/features/tasks/api/use-get-task";
-import { CreateTaskForm } from "@/features/tasks/components/create-task-form";
 import { EditTaskForm } from "@/features/tasks/components/edit-task-form";
 import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { Loader } from "lucide-react";

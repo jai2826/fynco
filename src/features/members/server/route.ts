@@ -4,7 +4,6 @@ import { getMember } from "@/features/members/utils";
 import { createAdminClient } from "@/lib/appwrite";
 import { sessionMiddleware } from "@/lib/session-middleware";
 import { zValidator } from "@hono/zod-validator";
-import { error } from "console";
 import { Hono } from "hono";
 import { Query } from "node-appwrite";
 import { z } from "zod";
@@ -29,7 +28,7 @@ const app = new Hono()
         return c.json({ error: "Unauthorized" }, 401);
       }
 
-      const members = await databases.listRows({
+      const members = await databases.listRows<Member>({
         databaseId: DATABASES_ID,
         tableId: MEMBERS_ID,
         queries: [Query.equal("workspaceId", workspaceId)],
@@ -37,7 +36,7 @@ const app = new Hono()
 
       const populatedMembers = await Promise.all(
         members.rows.map(async (member) => {
-          const user = await users.get(member.userId);
+          const user = await users.get({ userId: member.userId });
           return {
             ...member,
             name: user.name,
@@ -50,6 +49,36 @@ const app = new Hono()
           ...members,
           rows: populatedMembers,
         },
+      });
+    }
+  )
+  // Get assignee by assigneeId
+  .get(
+    "/:assigneeId",
+    zValidator("query", z.object({ workspaceId: z.string() })),
+    sessionMiddleware,
+    async (c) => {
+      const databases = c.get("databases");
+      const { assigneeId } = c.req.param();
+      const user = c.get("user");
+      const { workspaceId } = c.req.query();
+      const member = await getMember({
+        databases,
+        workspaceId,
+        userId: user.$id,
+      });
+      if (!member) {
+        return c.json({ error: "Unauthorized" }, 401);
+      }
+
+      const assignee = await databases.getRow<Member>({
+        databaseId: DATABASES_ID,
+        tableId: MEMBERS_ID,
+        rowId: assigneeId,
+      });
+
+      return c.json({
+        data: assignee,
       });
     }
   )

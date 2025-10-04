@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { client } from "@/lib/rpc";
+import { Project } from "@/features/projects/types";
 
 interface useGetProjectProps {
   projectId: string;
@@ -19,7 +20,7 @@ export const useGetProject = ({ projectId }: useGetProjectProps) => {
       }
 
       const { data } = await response.json();
-      return data;
+      return data as Project;
     },
   });
   return query;

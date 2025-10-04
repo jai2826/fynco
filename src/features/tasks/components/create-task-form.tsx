@@ -1,9 +1,8 @@
 "use client";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DatePicker } from "@/components/date-picker";
 import { DottedSeparator } from "@/components/dotted-separator";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -13,18 +12,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useCreateProject } from "@/features/projects/api/user-create-project";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import Image from "next/image";
-import { ImageIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { createProjectSchema } from "@/features/projects/schema";
-import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
-import { useRouter } from "next/navigation";
-import { createTaskSchema, createTaskSchema2 } from "@/features/tasks/schema";
-import { useCreateTask } from "../api/use-create-task";
-import { DatePicker } from "@/components/date-picker";
 import {
   Select,
   SelectContent,
@@ -33,9 +20,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { MemberAvatar } from "@/features/members/components/member-avatar";
-import { TaskStatus } from "@/features/tasks/types";
 import { ProjectAvatar } from "@/features/projects/components/project-avatar";
+import { createTaskSchema, createTaskSchema2 } from "@/features/tasks/schema";
+import { TaskStatus } from "@/features/tasks/types";
+import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
+import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { useCreateTask } from "../api/use-create-task";
 
 interface CreateTaskFormProps {
   onCancel?: () => void;
@@ -50,7 +43,6 @@ export const CreateTaskForm = ({
 }: CreateTaskFormProps) => {
   const workspaceId = useWorkSpaceId();
   const { mutate, isPending } = useCreateTask();
-  const router = useRouter();
 
   const form = useForm<z.output<typeof createTaskSchema>>({
     resolver: zodResolver(createTaskSchema2),

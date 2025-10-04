@@ -1,11 +1,11 @@
-"use client";
 import { Loader } from "lucide-react";
 
-const ErrorPage = () => {
+const LoadingPage = () => {
   return (
-    <div className="h-screen flex flex-col  items-center justify-center">
-      <Loader className="size-6 animate-spin" />
+    <div className="h-screen flex items-center justify-center">
+      <Loader className="size-6 animate-spin text-muted-foreground" />
     </div>
   );
 };
-export default ErrorPage;
+
+export default LoadingPage;

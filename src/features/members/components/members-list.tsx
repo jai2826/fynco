@@ -78,7 +78,7 @@ export const MembersList = () => {
           <Fragment key={member.$id}>
             <div className="flex items-center gap-2">
               <div>
-                {/* @ts-ignore */}
+                
                 {member.role === "ADMIN" ? (
                   <FaUserCog className="size-10 p-0.5" />
                 ) : (

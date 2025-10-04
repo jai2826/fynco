@@ -15,8 +15,8 @@ interface TaskOverviewProps {
 const TaskOverview = ({ task }: TaskOverviewProps) => {
   const populatedTask: PopulatedTask = {
     ...task,
-    assignee: (task as any).assignee ?? ({} as any),
-    project: (task as any).project ?? ({} as any),
+    assignee: (task as PopulatedTask).assignee ?? ({} as PopulatedTask),
+    project: (task as PopulatedTask).project ?? ({} as PopulatedTask),
   };
 
   const { open } = useEditTaskModal();

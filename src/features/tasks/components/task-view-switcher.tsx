@@ -2,6 +2,7 @@
 import { DottedSeparator } from "@/components/dotted-separator";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useProjectId } from "@/features/projects/hooks/use-project-id";
 import { useBulkUpdatetasks } from "@/features/tasks/api/use-bulk-update-task";
 import { useGetTasks } from "@/features/tasks/api/use-get-tasks";
 import { columns } from "@/features/tasks/components/columns";
@@ -11,7 +12,7 @@ import { DataTable } from "@/features/tasks/components/data-table";
 import { DataFilters } from "@/features/tasks/components/date-filters";
 import { useCreateTasksModal } from "@/features/tasks/hooks/use-create-task-modal";
 import { useTaskFilters } from "@/features/tasks/hooks/use-task-filters";
-import { TaskStatus } from "@/features/tasks/types";
+import { PopulatedTask, TaskStatus } from "@/features/tasks/types";
 import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
 
 import { Loader, PlusIcon } from "lucide-react";
@@ -25,19 +26,19 @@ interface TaskViewSwitcherProps {
 export const TaskViewSwitcher = ({
   hideProjectFilter,
 }: TaskViewSwitcherProps) => {
-  const [{ status, assigneeId, dueDate, projectId }, setFilters] =
-    useTaskFilters();
+  const [{ status, assigneeId, dueDate, projectId }] = useTaskFilters();
 
   const [view, setView] = useQueryState("task-view", {
     defaultValue: "table",
   });
   const workspaceId = useWorkSpaceId();
+  const paramProjectId = useProjectId();
   const { data: tasks, isLoading: isLoadingTasks } = useGetTasks({
     workspaceId,
     status,
     assigneeId,
     dueDate,
-    projectId,
+    projectId: projectId || paramProjectId,
   });
 
   const { open } = useCreateTasksModal();
@@ -84,7 +85,15 @@ export const TaskViewSwitcher = ({
         ) : (
           <>
             <TabsContent value="table" className="mt-0">
-              <DataTable columns={columns} data={tasks?.rows ?? []} />
+              <DataTable<PopulatedTask, unknown>
+                columns={columns}
+                data={
+                  (tasks?.rows?.filter(
+                    (task) =>
+                      task.assignee !== undefined && task.project !== undefined
+                  ) as PopulatedTask[]) ?? []
+                }
+              />
             </TabsContent>
             <TabsContent value="kanban" className="mt-0">
               <DataKanban data={tasks?.rows ?? []} onChange={onKanbanChange} />

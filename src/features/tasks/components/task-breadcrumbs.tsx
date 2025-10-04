@@ -7,7 +7,7 @@ import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { useConfirm } from "@/hooks/use-confirm";
 import { ChevronRightIcon, TrashIcon } from "lucide-react";
 import Link from "next/link";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 interface TaskBreadCrumnbsProps {
   project: Project;

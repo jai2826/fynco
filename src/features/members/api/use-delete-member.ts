@@ -3,7 +3,6 @@ import { InferRequestType, InferResponseType } from "hono";
 
 import { client } from "@/lib/rpc";
 import { toast } from "sonner";
-import { error } from "console";
 type ResponseType = InferResponseType<
   (typeof client.api.members)[":memberId"]["$delete"]
 >;

@@ -5,9 +5,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useDeleteTask } from "@/features/tasks/api/use-delete-task";
-import { EditTaskModal } from "@/features/tasks/components/edit-task-modal";
 import { useEditTaskModal } from "@/features/tasks/hooks/use-edit-task-modal";
-import { useGetWorkspaces } from "@/features/workspaces/api/use-get-workspaces";
 import { useWorkSpaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { useConfirm } from "@/hooks/use-confirm";
 import { ExternalLinkIcon, PencilIcon, TrashIcon } from "lucide-react";

@@ -1,20 +1,20 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-import { useLogout } from "../api/use-logout";
-import { userCurrent } from "../api/user-current";
-import { Loader, LogOut } from "lucide-react";
+import { DottedSeparator } from "@/components/dotted-separator";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuTrigger,
   DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DottedSeparator } from "@/components/dotted-separator";
+import { Loader, LogOut } from "lucide-react";
+import { useLogout } from "../api/use-logout";
+import { useCurrent } from "../api/user-current";
 
 export const UserButton = () => {
-  const { data: user, isLoading } = userCurrent();
+  const { data: user, isLoading } = useCurrent();
   const { mutate: logout } = useLogout();
 
   if (isLoading) {

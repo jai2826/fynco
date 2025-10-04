@@ -28,6 +28,7 @@ import {
 import Link from "next/link";
 import { registerSchema } from "../schemas";
 import { useRegister } from "../api/use-register";
+import { signUpWithGithub, signUpWithGoogle } from "@/lib/oauth";
 
 export const SignUpCard = () => {
   const { mutate } = useRegister();
@@ -124,6 +125,7 @@ export const SignUpCard = () => {
       </div>
       <CardContent>
         <Button
+          onClick={() => signUpWithGoogle()}
           disabled={false}
           variant={"secondary"}
           size={"lg"}
@@ -133,6 +135,7 @@ export const SignUpCard = () => {
           Login with Google
         </Button>
         <Button
+          onClick={() => signUpWithGithub()}
           disabled={false}
           variant={"secondary"}
           size={"lg"}

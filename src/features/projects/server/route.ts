@@ -1,24 +1,23 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 // import { createWorkspaceSchema, updateWorkspaceSchema } from "../schema";
-import { sessionMiddleware } from "@/lib/session-middleware";
 import {
   DATABASES_ID,
   IMAGES_BUCKET_ID,
-  MEMBERS_ID,
   PROJECTS_ID,
-  WORKSPACES_ID,
+  TASKS_ID,
 } from "@/config";
-import { ID, Query } from "node-appwrite";
 import { getMember } from "@/features/members/utils";
-import { z } from "zod";
 import {
   createProjectSchema,
   updateProjectSchema,
 } from "@/features/projects/schema";
 import { Project } from "@/features/projects/types";
-import { MemberRole } from "@/features/members/types";
-import { ca } from "date-fns/locale";
+import { sessionMiddleware } from "@/lib/session-middleware";
+import { startOfMonth, endOfMonth, subMonths } from "date-fns";
+import { ID, Query } from "node-appwrite";
+import { z } from "zod";
+import { TaskStatus } from "@/features/tasks/types";
 
 const app = new Hono()
   // Get Projects
@@ -44,7 +43,7 @@ const app = new Hono()
         return c.json({ error: "Unauthorized" }, 401);
       }
 
-      const projects = await databases.listRows({
+      const projects = await databases.listRows<Project>({
         databaseId: DATABASES_ID,
         tableId: PROJECTS_ID,
         queries: [
@@ -61,7 +60,6 @@ const app = new Hono()
     const user = c.get("user");
     const databases = c.get("databases");
     const { projectId } = c.req.param();
-    
 
     const project = await databases.getRow({
       databaseId: DATABASES_ID,
@@ -132,7 +130,7 @@ const app = new Hono()
         },
       });
 
-      return c.json({ data: project });
+      return c.json({ data: project }, { status: 201 });
     }
   )
   // Update Project
@@ -226,77 +224,174 @@ const app = new Hono()
     });
 
     return c.json({ data: { $id: existingProject.$id } });
+  })
+  // Get Project analytics
+  .get(":projectId/analytics", sessionMiddleware, async (c) => {
+    const databases = c.get("databases");
+    const user = c.get("user");
+    const { projectId } = c.req.param();
+
+    const project = await databases.getRow({
+      databaseId: DATABASES_ID,
+      tableId: PROJECTS_ID,
+      rowId: projectId,
+    });
+
+    const member = await getMember({
+      databases,
+      workspaceId: project.workspaceId,
+      userId: user.$id,
+    });
+
+    if (!member) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    const now = new Date();
+    const thisMonthStart = startOfMonth(now);
+    const thisMonthEnd = endOfMonth(now);
+    const lastMonthStart = startOfMonth(subMonths(now, 1));
+    const lastMonthEnd = endOfMonth(subMonths(now, 1));
+
+    const thisMonthTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.greaterThan("$createdAt", thisMonthStart.toISOString()),
+        Query.lessThan("$createdAt", thisMonthEnd.toISOString()),
+      ],
+    });
+
+    const lastMonthTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.greaterThan("$createdAt", lastMonthStart.toISOString()),
+        Query.lessThan("$createdAt", lastMonthEnd.toISOString()),
+      ],
+    });
+
+    const taskCount = thisMonthTasks.total;
+    const taskDifference = taskCount - lastMonthTasks.total;
+
+    const thisMonthAssignedTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.equal("assigneeId", member.$id),
+        Query.greaterThan("$createdAt", thisMonthStart.toISOString()),
+        Query.lessThan("$createdAt", thisMonthEnd.toISOString()),
+      ],
+    });
+    const lastMonthAssignedTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.equal("assigneeId", member.$id),
+        Query.greaterThan("$createdAt", lastMonthStart.toISOString()),
+        Query.lessThan("$createdAt", lastMonthEnd.toISOString()),
+      ],
+    });
+
+    const assignedTaskCount = thisMonthAssignedTasks.total;
+    const assignedTaskDifference =
+      assignedTaskCount - lastMonthAssignedTasks.total;
+
+    const thisMonthIncompleteTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.notEqual("status", TaskStatus.DONE),
+        Query.greaterThan("$createdAt", thisMonthStart.toISOString()),
+        Query.lessThan("$createdAt", thisMonthEnd.toISOString()),
+      ],
+    });
+    const lastMonthIncompleteTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.notEqual("status", TaskStatus.DONE),
+        Query.greaterThan("$createdAt", lastMonthStart.toISOString()),
+        Query.lessThan("$createdAt", lastMonthEnd.toISOString()),
+      ],
+    });
+
+    const incompleteTaskCount = thisMonthIncompleteTasks.total;
+    const incompleteTaskDifference =
+      incompleteTaskCount - lastMonthIncompleteTasks.total;
+
+    const thisMonthCompletedTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.equal("status", TaskStatus.DONE),
+        Query.greaterThan("$createdAt", thisMonthStart.toISOString()),
+        Query.lessThan("$createdAt", thisMonthEnd.toISOString()),
+      ],
+    });
+    const lastMonthCompletedTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.equal("status", TaskStatus.DONE),
+        Query.greaterThan("$createdAt", lastMonthStart.toISOString()),
+        Query.lessThan("$createdAt", lastMonthEnd.toISOString()),
+      ],
+    });
+
+    const completedTaskCount = thisMonthCompletedTasks.total;
+    const completedTaskDifference =
+      completedTaskCount - lastMonthCompletedTasks.total;
+
+    const thisMonthOverdueTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.notEqual("status", TaskStatus.DONE),
+        Query.lessThan("dueDate", now.toISOString()),
+        Query.greaterThan("$createdAt", thisMonthStart.toISOString()),
+        Query.lessThan("$createdAt", thisMonthEnd.toISOString()),
+      ],
+    });
+    const lastMonthOverdueTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [
+        Query.equal("projectId", projectId),
+        Query.notEqual("status", TaskStatus.DONE),
+        Query.lessThan("dueDate", now.toISOString()),
+        Query.greaterThan("$createdAt", lastMonthStart.toISOString()),
+        Query.lessThan("$createdAt", lastMonthEnd.toISOString()),
+      ],
+    });
+
+    const overdueTaskCount = thisMonthOverdueTasks.total;
+    const overdueTaskDifference =
+      overdueTaskCount - lastMonthOverdueTasks.total;
+
+    return c.json({
+      data: {
+        taskCount,
+        taskDifference,
+        assignedTaskCount,
+        assignedTaskDifference,
+        completedTaskCount,
+        completedTaskDifference,
+        incompleteTaskCount,
+        incompleteTaskDifference,
+        overdueTaskCount,
+        overdueTaskDifference,
+      },
+    });
   });
-//   // Reset Invite Code
-//   .post("/:workspaceId/reset-invite-code", sessionMiddleware, async (c) => {
-//     const databases = c.get("databases");
-//     const user = c.get("user");
-//     const { workspaceId } = c.req.param();
-
-//     const member = await getMember({
-//       databases: databases,
-//       workspaceId: workspaceId,
-//       userId: user.$id,
-//     });
-
-//     if (!member || member.role !== MemberRole.ADMIN) {
-//       return c.json({ error: "Unauthorized" }, 401);
-//     }
-
-//     const workspace = await databases.updateRow({
-//       databaseId: DATABASES_ID,
-//       tableId: WORKSPACES_ID,
-//       rowId: workspaceId,
-//       data: {
-//         inviteCode: generateInviteCode(10),
-//       },
-//     });
-
-//     return c.json({ data: workspace });
-//   })
-//   // Join the invite link
-//   .post(
-//     "/:workspaceId/join",
-//     sessionMiddleware,
-//     zValidator("json", z.object({ code: z.string() })),
-//     async (c) => {
-//       const { workspaceId } = c.req.param();
-//       const { code } = c.req.valid("json");
-
-//       const databases = c.get("databases");
-//       const user = c.get("user");
-
-//       const member = await getMember({
-//         databases: databases,
-//         workspaceId: workspaceId,
-//         userId: user.$id,
-//       });
-
-//       if (member) {
-//         return c.json({ error: "Already a member" }, 400);
-//       }
-//       const workspace = await databases.getRow<Workspace>({
-//         databaseId: DATABASES_ID,
-//         tableId: WORKSPACES_ID,
-//         rowId: workspaceId,
-//       });
-
-//       if (workspace.inviteCode !== code) {
-//         return c.json({ error: "Invalid invite code" }, 400);
-//       }
-
-//       const newWorkspace = await databases.createRow({
-//         databaseId: DATABASES_ID,
-//         tableId: MEMBERS_ID,
-//         rowId: ID.unique(),
-//         data: {
-//           workspaceId: workspaceId,
-//           userId: user.$id,
-//           role: MemberRole.MEMBER,
-//         },
-//       });
-//       return c.json({ data: workspace });
-//     }
-//   );
 
 export default app;

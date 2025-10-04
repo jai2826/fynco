@@ -62,11 +62,7 @@ export const EditWorkspaceForm = ({
 
     mutate(
       { form: finalValues, param: { workspaceId: initialValues.$id } },
-      {
-        onSuccess: ({ data }) => {
-          form.reset();
-        },
-      }
+      
     );
   };
 
@@ -128,6 +124,8 @@ export const EditWorkspaceForm = ({
       .writeText(fullInviteLink)
       .then(() => toast.success("Invite link copied to clipboard"));
   };
+
+  // TODO: Image removal also not working here fix it later
 
   return (
     <div className="flex flex-col gap-y-4">

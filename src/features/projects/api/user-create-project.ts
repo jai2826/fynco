@@ -3,10 +3,15 @@ import { InferRequestType, InferResponseType } from "hono";
 
 import { client } from "@/lib/rpc";
 import { toast } from "sonner";
-type ResponseType = InferResponseType<(typeof client.api.projects)["$post"]>;
+import { useRouter } from "next/navigation";
+type ResponseType = InferResponseType<
+  (typeof client.api.projects)["$post"],
+  201
+>;
 type RequestType = InferRequestType<(typeof client.api.projects)["$post"]>;
 export const useCreateProject = () => {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const mutation = useMutation<ResponseType, Error, RequestType>({
     mutationFn: async ({ form }) => {
@@ -17,8 +22,10 @@ export const useCreateProject = () => {
 
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast.success("Project created");
+      // if()
+      //  router.push(`/workspaces/${data.workspaceId}/projects/${data.$id}`);
       queryClient.invalidateQueries({ queryKey: ["projects"] });
     },
     onError: () => {

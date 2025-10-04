@@ -5,12 +5,12 @@ import { MemberAvatar } from "@/features/members/components/member-avatar";
 import { ProjectAvatar } from "@/features/projects/components/project-avatar";
 import { TaskActions } from "@/features/tasks/components/task-actions";
 import { TaskDate } from "@/features/tasks/components/task-date";
-import { Task } from "@/features/tasks/types";
+import { PopulatedTask } from "@/features/tasks/types";
 import { snakeCaseToTitleCase } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreVertical } from "lucide-react";
 
-export const columns: ColumnDef<Task>[] = [
+export const columns: ColumnDef<PopulatedTask>[] = [
   {
     accessorKey: "name",
     header: ({ column }) => {
@@ -43,7 +43,7 @@ export const columns: ColumnDef<Task>[] = [
       );
     },
     cell: ({ row }) => {
-      // @ts-ignore
+      
       const project = row.original.project;
       return (
         <div className="flex items-center gap-x-2 text-sm font-medium">
@@ -71,7 +71,7 @@ export const columns: ColumnDef<Task>[] = [
       );
     },
     cell: ({ row }) => {
-      // @ts-ignore
+    
       const assignee = row.original.assignee;
       return (
         <div className="flex items-center gap-x-2 text-sm font-medium">

@@ -53,3 +53,13 @@ export const sessionMiddleware = createMiddleware<AdditionalContext>(
     await next();
   }
 );
+
+export const databasesDB = () => {
+  const client = new Client()
+    .setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!)
+    .setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT!);
+
+  const databases = new TablesDB(client);
+
+  return databases;
+};

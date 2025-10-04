@@ -1,10 +1,8 @@
 "use client";
-import { useForm } from "react-hook-form";
-import { updateProjectSchema } from "../schema";
-import { z } from "zod";
-import { useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DottedSeparator } from "@/components/dotted-separator";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -14,18 +12,19 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import Image from "next/image";
-import { ArrowLeftIcon, CopyIcon, ImageIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
-import { useConfirm } from "@/hooks/use-confirm";
-import { toast } from "sonner";
-import { Project } from "@/features/projects/types";
-import { useUpdateProject } from "@/features/projects/api/use-update-project";
 import { useDeleteProject } from "@/features/projects/api/use-delete-project";
+import { useUpdateProject } from "@/features/projects/api/use-update-project";
+import { Project } from "@/features/projects/types";
+import { useConfirm } from "@/hooks/use-confirm";
+import { cn } from "@/lib/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeftIcon, ImageIcon } from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useRef } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { updateProjectSchema } from "../schema";
 
 interface EditProjectFormProps {
   onCancel?: () => void;
@@ -38,8 +37,7 @@ export const EditProjectForm = ({
 }: EditProjectFormProps) => {
   const router = useRouter();
   const { mutate, isPending } = useUpdateProject();
-  const { mutate: deleteProject, isPending: isDeleteingProject } =
-    useDeleteProject();
+  const { mutate: deleteProject } = useDeleteProject();
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -57,14 +55,7 @@ export const EditProjectForm = ({
       image: values.image instanceof File ? values.image : "",
     };
 
-    mutate(
-      { form: finalValues, param: { projectId: initialValues.$id } },
-      {
-        onSuccess: ({ data }) => {
-          router.refresh();
-        },
-      }
-    );
+    mutate({ form: finalValues, param: { projectId: initialValues.$id } });
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -97,6 +88,8 @@ export const EditProjectForm = ({
     );
   };
 
+  // TODO: Fix image removal as it is not working
+
   return (
     <div className="flex flex-col gap-y-4">
       <DeleteDialog />
@@ -109,7 +102,10 @@ export const EditProjectForm = ({
             onClick={
               onCancel
                 ? onCancel
-                : () => router.push(`/workspaces/${initialValues.$id}`)
+                : () =>
+                    router.push(
+                      `/workspaces/${initialValues.workspaceId}/projects/${initialValues.$id}`
+                    )
             }
           >
             <ArrowLeftIcon className="size-4 mr-2" />

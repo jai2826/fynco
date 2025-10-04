@@ -1,18 +1,18 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 interface ProjectAvatarProps {
   image?: string;
   name: string;
   className?: string;
-  facllbackClassName?: string;
+  fallbackClassName?: string;
 }
 
 export const ProjectAvatar = ({
   image,
   name,
   className,
-  facllbackClassName,
+  fallbackClassName,
 }: ProjectAvatarProps) => {
   if (image) {
     return (
@@ -29,7 +29,7 @@ export const ProjectAvatar = ({
       <AvatarFallback
         className={cn(
           "text-white bg-blue-600 font-semibold text-sm uppercase rounded-md",
-          facllbackClassName
+          fallbackClassName
         )}
       >
         {name[0] + (name.split(" ")[1] ? name.split(" ")[1][0] : "")}

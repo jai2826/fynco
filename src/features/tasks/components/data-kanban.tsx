@@ -1,14 +1,12 @@
-import { Member } from "@/features/members/types";
-import { Project } from "@/features/projects/types";
 import { KanbanCard } from "@/features/tasks/components/kanban-card";
 import { KanbanColumnHeader } from "@/features/tasks/components/kanban-column-header";
 
-import { Task, TaskStatus } from "@/features/tasks/types";
+import { PopulatedTask, Task, TaskStatus } from "@/features/tasks/types";
 
 import {
   DragDropContext,
-  Droppable,
   Draggable,
+  Droppable,
   DropResult,
 } from "@hello-pangea/dnd";
 import { useCallback, useEffect, useState } from "react";
@@ -192,8 +190,12 @@ export const DataKanban = ({ data, onChange }: DataKanbanProps) => {
                             <KanbanCard
                               task={{
                                 ...task,
-                                assignee: (task as any).assignee ?? ({} as any),
-                                project: (task as any).project ?? ({} as any),
+                                assignee:
+                                  (task as PopulatedTask).assignee ??
+                                  ({} as PopulatedTask),
+                                project:
+                                  (task as PopulatedTask).project ??
+                                  ({} as PopulatedTask),
                               }}
                             />
                           </div>

@@ -3,7 +3,6 @@ import { InferRequestType, InferResponseType } from "hono";
 
 import { client } from "@/lib/rpc";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 type ResponseType = InferResponseType<
   (typeof client.api.workspaces)[":workspaceId"]["$patch"],
   200
@@ -13,11 +12,10 @@ type RequestType = InferRequestType<
 >;
 export const useUpdateWorkSpace = () => {
   const queryClient = useQueryClient();
-  const router = useRouter();
-
   const mutation = useMutation<ResponseType, Error, RequestType>({
     mutationFn: async ({ form, param }) => {
-      const { image } = await form;
+      // TODO: update image not working
+      // const { image } = await form;
       // console.log(image);
 
       const response = await client.api.workspaces[":workspaceId"]["$patch"]({
@@ -32,7 +30,6 @@ export const useUpdateWorkSpace = () => {
 
     onSuccess: ({ data }) => {
       toast.success("Workspace updated");
-      router.refresh();
       queryClient.invalidateQueries({ queryKey: ["workspaces"] });
       queryClient.invalidateQueries({ queryKey: ["workspace", data.$id] });
     },
