@@ -2,6 +2,7 @@ import {
   DATABASES_ID,
   IMAGES_BUCKET_ID,
   MEMBERS_ID,
+  PROJECTS_ID,
   TASKS_ID,
   WORKSPACES_ID,
 } from "@/config";
@@ -166,7 +167,7 @@ const app = new Hono()
         return c.json({ error: "Unauthorized" }, 401);
       }
 
-      let uploadedImageUrl: string | undefined;
+      let uploadedImageUrl: string | undefined | null;
       // console.log({ ...image });
       if (image instanceof File) {
         const file = await storage.createFile({
@@ -183,6 +184,8 @@ const app = new Hono()
         uploadedImageUrl = `data:image/png;base64,${Buffer.from(
           arrayBuffer
         ).toString("base64")}`;
+      } else if (image === null || image === undefined) {
+        uploadedImageUrl = null;
       } else {
         uploadedImageUrl = image;
       }
@@ -215,11 +218,26 @@ const app = new Hono()
       return c.json({ error: "Unauthorized" }, 401);
     }
 
-    // TODO: delete members, projects and tasks
     await databases.deleteRow({
       databaseId: DATABASES_ID,
       tableId: WORKSPACES_ID,
       rowId: workspaceId,
+    });
+
+    // await databases.deleteRows({
+    //   databaseId: DATABASES_ID,
+    //   tableId: MEMBERS_ID,
+    //   queries: [Query.equal("workspaceId", workspaceId)],
+    // });
+    await databases.deleteRows({
+      databaseId: DATABASES_ID,
+      tableId: PROJECTS_ID,
+      queries: [Query.equal("workspaceId", workspaceId)],
+    });
+    await databases.deleteRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [Query.equal("workspaceId", workspaceId)],
     });
 
     return c.json({ data: { $id: workspaceId } });

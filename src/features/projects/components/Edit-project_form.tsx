@@ -88,7 +88,6 @@ export const EditProjectForm = ({
     );
   };
 
-  // TODO: Fix image removal as it is not working
 
   return (
     <div className="flex flex-col gap-y-4">

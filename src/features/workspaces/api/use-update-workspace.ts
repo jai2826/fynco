@@ -14,10 +14,6 @@ export const useUpdateWorkSpace = () => {
   const queryClient = useQueryClient();
   const mutation = useMutation<ResponseType, Error, RequestType>({
     mutationFn: async ({ form, param }) => {
-      // TODO: update image not working
-      // const { image } = await form;
-      // console.log(image);
-
       const response = await client.api.workspaces[":workspaceId"]["$patch"]({
         form,
         param,

@@ -19,22 +19,6 @@ const eslintConfig = [
       "build/**",
       "next-env.d.ts",
     ],
-    //TODO: Remove unused plugins here Add specific rules and plugins here
-    // rules: {
-    //   plugins: ["unused-imports"],
-    //   rules: {
-    //     "unused-imports/no-unused-imports": "error",
-    //     "unused-imports/no-unused-vars": [
-    //       "warn",
-    //       {
-    //         vars: "all",
-    //         varsIgnorePattern: "^_",
-    //         args: "after-used",
-    //         argsIgnorePattern: "^_",
-    //       },
-    //     ],
-    //   },
-    // },
   },
 ];
 

@@ -162,8 +162,8 @@ const app = new Hono()
         return c.json({ error: "Unauthorized" }, 401);
       }
 
-      let uploadedImageUrl: string | undefined;
-      // console.log({ ...image });
+      let uploadedImageUrl: string | undefined | null;
+      console.log(image);
       if (image instanceof File) {
         const file = await storage.createFile({
           bucketId: IMAGES_BUCKET_ID,
@@ -179,9 +179,12 @@ const app = new Hono()
         uploadedImageUrl = `data:image/png;base64,${Buffer.from(
           arrayBuffer
         ).toString("base64")}`;
+      } else if (image === null || image === undefined) {
+        uploadedImageUrl = null;
       } else {
         uploadedImageUrl = image;
       }
+      console.log(uploadedImageUrl);
       const project = await databases.updateRow({
         databaseId: DATABASES_ID,
         tableId: PROJECTS_ID,
@@ -216,11 +219,16 @@ const app = new Hono()
       return c.json({ error: "Unauthorized" }, 401);
     }
 
-    // TODO: Delete tasks
     await databases.deleteRow({
       databaseId: DATABASES_ID,
       tableId: PROJECTS_ID,
       rowId: projectId,
+    });
+    
+    await databases.deleteRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [Query.equal("projectId", projectId)],
     });
 
     return c.json({ data: { $id: existingProject.$id } });

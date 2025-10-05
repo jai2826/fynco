@@ -19,6 +19,7 @@ export const useUpdateProject = () => {
         form,
         param,
       });
+      
       if (!response.ok) {
         throw new Error("Failed to update project");
       }

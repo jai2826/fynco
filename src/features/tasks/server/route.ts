@@ -11,7 +11,7 @@ import { ID, Query } from "node-appwrite";
 import { z } from "zod";
 
 const app = new Hono()
-
+  // Get Populated Tasks
   .get(
     "/",
     sessionMiddleware,
@@ -127,6 +127,7 @@ const app = new Hono()
       });
     }
   )
+  // Create Task
   .post(
     "/",
     sessionMiddleware,
@@ -177,6 +178,7 @@ const app = new Hono()
       return c.json({ data: task });
     }
   )
+  // Update Task
   .patch(
     "/:taskId",
     sessionMiddleware,
@@ -201,7 +203,7 @@ const app = new Hono()
         return c.json({ error: "Unauthorised" }, 401);
       }
 
-      const task = await databases.updateRow({
+      const task = await databases.updateRow<Task>({
         databaseId: DATABASES_ID,
         tableId: TASKS_ID,
         rowId: taskId,
@@ -209,7 +211,7 @@ const app = new Hono()
           name,
           status,
           projectId,
-          dueDate,
+          dueDate: dueDate instanceof Date ? dueDate.toISOString() : dueDate,
           assigneeId,
           description,
         },
@@ -218,6 +220,7 @@ const app = new Hono()
       return c.json({ data: task });
     }
   )
+  // Delete Task
   .delete("/:taskId", sessionMiddleware, async (c) => {
     const user = c.get("user");
     const databases = c.get("databases");
@@ -245,6 +248,7 @@ const app = new Hono()
 
     return c.json({ data: { $id: task.$id } });
   })
+  // Get Populated Task from task id
   .get("/:taskId", sessionMiddleware, async (c) => {
     const { taskId } = c.req.param();
     const currentUser = c.get("user");
@@ -293,6 +297,7 @@ const app = new Hono()
       },
     });
   })
+  // 
   .post(
     "/bulk-update",
     sessionMiddleware,

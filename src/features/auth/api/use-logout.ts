@@ -22,7 +22,6 @@ export const useLogout = () => {
     },
     onSuccess: () => {
       toast.success("Logged out");
-      // TODO: FIXME LATER IF THE PAGE REDIRECT DOES NOT WORK IN WORKSPACE ID PAGE
       router.push("/sign-in");
       queryClient.invalidateQueries({ queryKey: ["current"] });
       queryClient.invalidateQueries({ queryKey: ["workspaces"] });

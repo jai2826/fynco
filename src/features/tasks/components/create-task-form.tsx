@@ -59,7 +59,7 @@ export const CreateTaskForm = ({
         onSuccess: () => {
           form.reset();
           onCancel?.();
-          // TODO: redirect to new task
+          
         },
       }
     );

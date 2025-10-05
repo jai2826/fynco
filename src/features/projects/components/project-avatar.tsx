@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 interface ProjectAvatarProps {
-  image?: string;
+  image?: string | null;
   name: string;
   className?: string;
   fallbackClassName?: string;

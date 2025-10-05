@@ -19,7 +19,7 @@ export const ProjectIdClient = () => {
   });
   const { data: analytics, isLoading: isLoadingAnalytics } =
     useGetProjectAnalytics({ projectId });
-  console.log(analytics)
+  // console.log(analytics)
   const isLoading = isLoadingProject || isLoadingAnalytics;
 
   if (isLoading) {
