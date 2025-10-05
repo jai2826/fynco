@@ -27,7 +27,6 @@ export const useDeleteProject = () => {
     onSuccess: ({ data }) => {
       toast.success("Project deleted");
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      queryClient.invalidateQueries({ queryKey: ["project", data.$id] });
     },
     onError: () => {
       toast.error("Failed to delete project");

@@ -219,16 +219,24 @@ const app = new Hono()
       return c.json({ error: "Unauthorized" }, 401);
     }
 
+    const AllProjectsTasks = await databases.listRows({
+      databaseId: DATABASES_ID,
+      tableId: TASKS_ID,
+      queries: [Query.equal("projectId", projectId)],
+    });
+
     await databases.deleteRow({
       databaseId: DATABASES_ID,
       tableId: PROJECTS_ID,
       rowId: projectId,
     });
-    
-    await databases.deleteRows({
-      databaseId: DATABASES_ID,
-      tableId: TASKS_ID,
-      queries: [Query.equal("projectId", projectId)],
+
+    AllProjectsTasks.rows.map(async (task) => {
+      await databases.deleteRow({
+        databaseId: DATABASES_ID,
+        tableId: TASKS_ID,
+        rowId: task.$id,
+      });
     });
 
     return c.json({ data: { $id: existingProject.$id } });

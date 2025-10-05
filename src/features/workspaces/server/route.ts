@@ -8,7 +8,7 @@ import {
 } from "@/config";
 import { MemberRole } from "@/features/members/types";
 import { getMember } from "@/features/members/utils";
-import { TaskStatus } from "@/features/tasks/types";
+import { Task, TaskStatus } from "@/features/tasks/types";
 import { Workspace } from "@/features/workspaces/types";
 import { sessionMiddleware } from "@/lib/session-middleware";
 import { generateInviteCode } from "@/lib/utils";
@@ -18,6 +18,7 @@ import { Hono } from "hono";
 import { ID, Query } from "node-appwrite";
 import { z } from "zod";
 import { createWorkspaceSchema, updateWorkspaceSchema } from "../schema";
+import { Project } from "@/features/projects/types";
 
 const app = new Hono()
   // Get all Workspaces
@@ -224,21 +225,37 @@ const app = new Hono()
       rowId: workspaceId,
     });
 
-    // await databases.deleteRows({
-    //   databaseId: DATABASES_ID,
-    //   tableId: MEMBERS_ID,
-    //   queries: [Query.equal("workspaceId", workspaceId)],
-    // });
-    await databases.deleteRows({
+    const AllWorkspaceProjects = await databases.listRows<Project>({
       databaseId: DATABASES_ID,
       tableId: PROJECTS_ID,
       queries: [Query.equal("workspaceId", workspaceId)],
     });
-    await databases.deleteRows({
-      databaseId: DATABASES_ID,
-      tableId: TASKS_ID,
-      queries: [Query.equal("workspaceId", workspaceId)],
+
+    AllWorkspaceProjects.rows.map(async (project) => {
+      await databases.deleteRow({
+        databaseId: DATABASES_ID,
+        tableId: PROJECTS_ID,
+        rowId: project.$id,
+      });
+
+      const AllProjectsTasks = await databases.listRows<Task>({
+        databaseId: DATABASES_ID,
+        tableId: TASKS_ID,
+        queries: [
+          Query.equal("projectId", project.$id),
+          Query.equal("workspaceId", workspaceId),
+        ],
+      });
+
+      AllProjectsTasks.rows.map(async (task) => {
+        await databases.deleteRow({
+          databaseId: DATABASES_ID,
+          tableId: TASKS_ID,
+          rowId: task.$id,
+        });
+      });
     });
+
 
     return c.json({ data: { $id: workspaceId } });
   })
