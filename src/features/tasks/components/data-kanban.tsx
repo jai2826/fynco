@@ -1,7 +1,11 @@
 import { KanbanCard } from "@/features/tasks/components/kanban-card";
 import { KanbanColumnHeader } from "@/features/tasks/components/kanban-column-header";
 
-import { PopulatedTask, Task, TaskStatus } from "@/features/tasks/types";
+import {
+  PopulatedTask,
+  Task,
+  TaskStatus,
+} from "@/features/tasks/types";
 
 import {
   DragDropContext,
@@ -14,7 +18,11 @@ import { useCallback, useEffect, useState } from "react";
 interface DataKanbanProps {
   data: Task[];
   onChange: (
-    tasks: { $id: string; status: TaskStatus; position: number }[]
+    tasks: {
+      $id: string;
+      status: TaskStatus;
+      position: number;
+    }[]
   ) => void;
 }
 
@@ -30,7 +38,10 @@ type TasksState = {
   [key in TaskStatus]: Task[];
 };
 
-export const DataKanban = ({ data, onChange }: DataKanbanProps) => {
+export const DataKanban = ({
+  data,
+  onChange,
+}: DataKanbanProps) => {
   const [tasks, setTasks] = useState<TasksState>(() => {
     const initialTasks: TasksState = {
       [TaskStatus.BACKLOG]: [],
@@ -65,7 +76,9 @@ export const DataKanban = ({ data, onChange }: DataKanbanProps) => {
     });
 
     Object.keys(newTasks).forEach((status) => {
-      newTasks[status as TaskStatus].sort((a, b) => a.position - b.position);
+      newTasks[status as TaskStatus].sort(
+        (a, b) => a.position - b.position
+      );
     });
     setTasks(newTasks);
   }, [data]);
@@ -75,7 +88,8 @@ export const DataKanban = ({ data, onChange }: DataKanbanProps) => {
       if (!result.destination) return;
       const { source, destination } = result;
       const sourceStatus = source.droppableId as TaskStatus;
-      const destinationStatus = destination.droppableId as TaskStatus;
+      const destinationStatus =
+        destination.droppableId as TaskStatus;
 
       let updatesPayload: {
         $id: string;
@@ -88,11 +102,16 @@ export const DataKanban = ({ data, onChange }: DataKanbanProps) => {
 
         //Safely remove the task from source column
         const sourceColumn = [...newTasks[sourceStatus]];
-        const [movedTask] = sourceColumn.splice(source.index, 1);
+        const [movedTask] = sourceColumn.splice(
+          source.index,
+          1
+        );
 
         //  If there's no moved task (shouldn't happen but just in case), return to previous state
         if (!movedTask) {
-          console.error("No Task Found at the source index");
+          console.error(
+            "No Task Found at the source index"
+          );
           return prevTasks;
         }
 
@@ -107,35 +126,50 @@ export const DataKanban = ({ data, onChange }: DataKanbanProps) => {
 
         //Add the task to the destination column
         const destColumn = [...newTasks[destinationStatus]];
-        destColumn.splice(destination.index, 0, updatedMovedTask);
+        destColumn.splice(
+          destination.index,
+          0,
+          updatedMovedTask
+        );
         newTasks[destinationStatus] = destColumn;
         //Prepare minimal update paylods
         updatesPayload = [];
         updatesPayload.push({
           $id: updatedMovedTask.$id,
           status: destinationStatus,
-          position: Math.min((destination.index + 1) * 1000, 1_000_000),
+          position: Math.min(
+            (destination.index + 1) * 1000,
+            1_000_000
+          ),
         });
 
         // Update positions for affect4ed tasks in the destication column
-        newTasks[destinationStatus].forEach((task, index) => {
-          if (task && task.$id !== updatedMovedTask.$id) {
-            const newPosition = Math.min((index + 1) * 1000, 1_000_000);
-            if (task.position !== newPosition) {
-              updatesPayload.push({
-                $id: task.$id,
-                status: destinationStatus,
-                position: newPosition,
-              });
+        newTasks[destinationStatus].forEach(
+          (task, index) => {
+            if (task && task.$id !== updatedMovedTask.$id) {
+              const newPosition = Math.min(
+                (index + 1) * 1000,
+                1_000_000
+              );
+              if (task.position !== newPosition) {
+                updatesPayload.push({
+                  $id: task.$id,
+                  status: destinationStatus,
+                  position: newPosition,
+                });
+              }
             }
           }
-        });
+        );
 
         // If the task moved between columns, update positions in the source column
         if (sourceStatus !== destinationStatus) {
           newTasks[sourceStatus].forEach((task, index) => {
             if (task) {
-              const newPosition = Math.min((index + 1) * 1000, 1_000_000);
+              const newPosition = Math.min(
+                (index + 1) * 1000,
+                1_000_000
+              );
               if (task.position !== newPosition) {
                 updatesPayload.push({
                   $id: task.$id,
@@ -161,8 +195,7 @@ export const DataKanban = ({ data, onChange }: DataKanbanProps) => {
           return (
             <div
               key={board}
-              className="flex-1 mx-2 bg-muted p-1.5 rounded-md min-w-[200px]"
-            >
+              className="flex-1 mx-2 bg-muted p-1.5 rounded-md min-w-[200px]">
               <KanbanColumnHeader
                 board={board}
                 taskCount={tasks[board].length}
@@ -172,29 +205,28 @@ export const DataKanban = ({ data, onChange }: DataKanbanProps) => {
                   <div
                     {...provided.droppableProps}
                     ref={provided.innerRef}
-                    className="min-h-[200px] py-1.5"
-                  >
+                    className="min-h-[200px] py-1.5">
                     {tasks[board].map((task, index) => (
                       <Draggable
                         key={task.$id}
                         draggableId={task.$id}
-                        index={index}
-                      >
+                        index={index}>
                         {(provided) => (
                           <div
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
-                            ref={provided.innerRef}
-                          >
+                            ref={provided.innerRef}>
                             {/* Here i am doing forced typecasting of the Task type to fix errors */}
                             <KanbanCard
                               task={{
                                 ...task,
                                 assignee:
-                                  (task as PopulatedTask).assignee ??
+                                  (task as PopulatedTask)
+                                    .assignee ??
                                   ({} as PopulatedTask),
                                 project:
-                                  (task as PopulatedTask).project ??
+                                  (task as PopulatedTask)
+                                    .project ??
                                   ({} as PopulatedTask),
                               }}
                             />
